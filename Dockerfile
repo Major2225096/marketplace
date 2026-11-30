@@ -15,8 +15,8 @@ RUN npm ci --ignore-scripts && npm run build
 # --- Runtime ------------------------------------------------------------------
 FROM php:8.5-apache
 
-RUN docker-php-ext-install opcache \
- && a2enmod rewrite \
+# OPcache is compiled into PHP 8.5, so only its settings are needed.
+RUN a2enmod rewrite \
  && sed -ri 's!/var/www/html!/var/www/html/public!g' /etc/apache2/sites-available/000-default.conf \
  && printf '<Directory /var/www/html/public>\n    AllowOverride All\n</Directory>\n' > /etc/apache2/conf-enabled/laravel.conf \
  && printf 'opcache.enable=1\nopcache.validate_timestamps=0\nexpose_php=Off\n' > /usr/local/etc/php/conf.d/prod.ini
