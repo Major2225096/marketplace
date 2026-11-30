@@ -147,7 +147,7 @@ class RefundService
                         'refund_id' => $refund->id,
                         'phase' => $phase->value,
                     ],
-                    idempotencyKey: "refund-{$refund->id}",
+                    idempotencyKey: "refund-{$order->number}-{$refund->id}",
                 );
             } catch (PaymentGatewayException $e) {
                 $refund->update(['status' => RefundStatus::Failed, 'failure_message' => $e->getMessage()]);
@@ -253,7 +253,7 @@ class RefundService
                         sourceTransaction: $sellerOrder->order->stripe_charge_id,
                         transferGroup: $sellerOrder->order->transfer_group,
                         metadata: ['restores_refund_id' => $refund->id],
-                        idempotencyKey: "restore-refund-{$refund->id}",
+                        idempotencyKey: "restore-refund-{$sellerOrder->order->number}-{$refund->id}",
                     );
                 } catch (PaymentGatewayException $e) {
                     $note .= ' | Could not restore reversed funds to seller, manual action needed: '.$e->getMessage();
@@ -313,7 +313,7 @@ class RefundService
                     transferId: $sellerOrder->stripe_transfer_id,
                     amount: $reversal,
                     metadata: ['refund_id' => $refund->id, 'order_number' => $sellerOrder->order->number],
-                    idempotencyKey: "reversal-{$refund->id}",
+                    idempotencyKey: "reversal-{$sellerOrder->order->number}-{$refund->id}",
                 );
 
                 $sellerOrder->reversed_amount += $reversal;

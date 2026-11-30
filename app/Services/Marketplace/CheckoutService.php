@@ -107,7 +107,7 @@ class CheckoutService
             currency: $currency,
             transferGroup: $order->transfer_group,
             metadata: ['order_number' => $order->number, 'order_id' => $order->id],
-            idempotencyKey: "order-{$order->id}-payment-intent",
+            idempotencyKey: "order-{$order->number}-payment-intent",
         );
 
         $order->update(['stripe_payment_intent_id' => $intent->id]);

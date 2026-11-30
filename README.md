@@ -55,8 +55,8 @@ remaining amounts, so rounding never leaks a cent.
 
 ### Safety
 
-- **Idempotency keys** on every Stripe write (`refund-{id}`, `reversal-{id}`,
-  `transfer-seller-order-{id}-{amount}`). The local `refunds` row is created *before*
+- **Idempotency keys** on every Stripe write, scoped by the random order number so environments sharing a Stripe account never collide (`refund-{order}-{id}`, `reversal-{order}-{id}`,
+  `transfer-{order}-{sellerOrder}-{amount}`). The local `refunds` row is created *before*
   Stripe is called, so a crash and retry can never refund twice.
 - **Per-seller-order lock** (`Cache::lock`), shared by `RefundService` and
   `PayoutService`, so a refund and a transfer for the same seller never interleave.

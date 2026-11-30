@@ -68,7 +68,7 @@ class PayoutService
                         ],
                         // Amount is part of the key: if a refund changes the amount between
                         // a failed attempt and a retry, Stripe must not replay the old request.
-                        idempotencyKey: "transfer-seller-order-{$sellerOrder->id}-{$amount}",
+                        idempotencyKey: "transfer-{$sellerOrder->order->number}-{$sellerOrder->id}-{$amount}",
                     );
                 }
 
