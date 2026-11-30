@@ -11,6 +11,8 @@ services:
     environment:
       RUN_MIGRATIONS: "1"
       SEED_ON_FIRST_BOOT: "1"
+      # Read at boot (before config), so it must be a real env var, not only in the mounted .env.
+      TRUSTED_PROXIES: "${TRUSTED_PROXIES:-}"
     volumes:
       - ./.env:/var/www/html/.env:ro
       - data:/data
