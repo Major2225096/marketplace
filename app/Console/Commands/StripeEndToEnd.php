@@ -154,6 +154,7 @@ class StripeEndToEnd extends Command
             $accounts = Seller::where('transfers_enabled', true)
                 ->whereNotNull('stripe_account_id')
                 ->where('stripe_account_id', 'not like', 'acct_placeholder_%')
+                ->where('stripe_account_id', 'not like', Seller::DEMO_ACCOUNT_PREFIX.'%')
                 ->limit(2)->pluck('stripe_account_id')->all();
         }
 
