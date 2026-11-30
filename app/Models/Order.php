@@ -12,6 +12,7 @@ class Order extends Model
     protected $fillable = [
         'user_id', 'number', 'status', 'currency', 'total', 'amount_refunded',
         'transfer_group', 'stripe_payment_intent_id', 'stripe_charge_id', 'paid_at',
+        'is_demo', 'shipping_name', 'shipping_line1', 'shipping_city', 'shipping_postcode',
     ];
 
     protected function casts(): array
@@ -21,6 +22,7 @@ class Order extends Model
             'total' => 'integer',
             'amount_refunded' => 'integer',
             'paid_at' => 'datetime',
+            'is_demo' => 'boolean',
         ];
     }
 

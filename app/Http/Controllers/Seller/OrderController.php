@@ -11,12 +11,24 @@ use Illuminate\View\View;
 
 class OrderController extends Controller
 {
+    public function index(Request $request): View
+    {
+        $status = SellerOrderStatus::tryFrom((string) $request->input('status'));
+
+        return view('seller.orders.index', [
+            'orders' => $request->user()->seller->sellerOrders()->with('order.user', 'items')
+                ->when($status, fn ($q) => $q->where('status', $status))
+                ->latest()->paginate(20)->withQueryString(),
+            'status' => $status,
+        ]);
+    }
+
     public function show(Request $request, SellerOrder $sellerOrder): View
     {
         $this->authorizeOwner($request, $sellerOrder);
 
         return view('seller.orders.show', [
-            'sellerOrder' => $sellerOrder->load('order.user', 'items', 'refunds'),
+            'sellerOrder' => $sellerOrder->load('order.user', 'items.product', 'refunds.items.orderItem'),
         ]);
     }
 

@@ -41,6 +41,8 @@ class RegisterController extends Controller
             if ($user->isSeller()) {
                 $user->seller()->create([
                     'store_name' => $data['store_name'],
+                    'slug' => \Illuminate\Support\Str::slug($data['store_name']).'-'.\Illuminate\Support\Str::lower(\Illuminate\Support\Str::random(4)),
+                    'tagline' => 'Independent maker on Hearth & Hand',
                     'commission_bps' => config('marketplace.default_commission_bps'),
                 ]);
             }
@@ -53,6 +55,6 @@ class RegisterController extends Controller
 
         return $user->isSeller()
             ? redirect()->route('seller.dashboard')->with('status', 'Welcome! Connect your Stripe account to start selling.')
-            : redirect()->route('shop.index');
+            : redirect()->route('home');
     }
 }

@@ -51,7 +51,7 @@ class PaymentConfirmationService
                 LedgerEntry::record(
                     LedgerType::PlatformFee,
                     $sellerOrder->platform_fee,
-                    "Commission {$this->percent($sellerOrder->commission_bps)} kept by platform; seller owed {$sellerOrder->seller_amount}",
+                    "Commission {$this->percent($sellerOrder->commission_bps)} kept by platform; maker owed ".\App\Support\Money::format($sellerOrder->seller_amount, $order->currency),
                     $sellerOrder,
                 );
             }

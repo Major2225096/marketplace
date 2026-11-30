@@ -31,7 +31,7 @@ class AppServiceProvider extends ServiceProvider
         // @money(1234) -> $12.34  (amounts are always integer cents)
         Blade::directive('money', fn (string $expr) => "<?php echo \\App\\Support\\Money::format({$expr}); ?>");
 
-        View::composer('components.layouts.app', function ($view) {
+        View::composer('components.layouts.store', function ($view) {
             $view->with('cartCount', app(CartService::class)->count());
         });
     }

@@ -16,7 +16,7 @@ use App\Models\Refund;
 use App\Models\Seller;
 use App\Models\SellerOrder;
 use App\Models\User;
-use App\Payments\Contracts\PaymentGateway;
+use App\Payments\GatewayResolver;
 use App\Payments\Exceptions\PaymentGatewayException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -43,7 +43,7 @@ use Illuminate\Support\Facades\Log;
 class RefundService
 {
     public function __construct(
-        private readonly PaymentGateway $gateway,
+        private readonly GatewayResolver $gateways,
         private readonly CommissionCalculator $calculator,
     ) {}
 
@@ -138,7 +138,7 @@ class RefundService
 
             // 2. Refund the customer.
             try {
-                $result = $this->gateway->createRefund(
+                $result = $this->gateways->for($order)->createRefund(
                     paymentIntentId: $order->stripe_payment_intent_id,
                     amount: $amount,
                     metadata: [
@@ -193,7 +193,7 @@ class RefundService
                 LedgerEntry::record(
                     LedgerType::Refund,
                     -$amount,
-                    "Refund {$phase->label()} (seller {$sellerPortion} / platform {$platformPortion})",
+                    "Refund ".strtolower($phase->label()).": maker ".\App\Support\Money::format($sellerPortion, $order->currency)." / platform ".\App\Support\Money::format($platformPortion, $order->currency),
                     $sellerOrder,
                     stripeObjectId: $result->id,
                 );
@@ -246,7 +246,7 @@ class RefundService
 
             if ($refund->reversal_status === ReversalStatus::Succeeded && $refund->reversal_amount > 0) {
                 try {
-                    $restoreTransferId = $this->gateway->createTransfer(
+                    $restoreTransferId = $this->gateways->for($sellerOrder->order)->createTransfer(
                         amount: $refund->reversal_amount,
                         currency: $sellerOrder->order->currency,
                         destinationAccountId: $sellerOrder->seller->stripe_account_id,
@@ -309,7 +309,7 @@ class RefundService
 
         if ($reversal > 0) {
             try {
-                $reversalId = $this->gateway->reverseTransfer(
+                $reversalId = $this->gateways->for($sellerOrder->order)->reverseTransfer(
                     transferId: $sellerOrder->stripe_transfer_id,
                     amount: $reversal,
                     metadata: ['refund_id' => $refund->id, 'order_number' => $sellerOrder->order->number],

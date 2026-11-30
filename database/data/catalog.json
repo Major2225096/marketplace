@@ -1,0 +1,484 @@
+{
+  "categories": [
+    {
+      "slug": "ceramics",
+      "name": "Ceramics",
+      "blurb": "Thrown, glazed and fired by hand"
+    },
+    {
+      "slug": "coffee-tea",
+      "name": "Coffee & Tea",
+      "blurb": "Small-batch roasts and loose leaf"
+    },
+    {
+      "slug": "home-textiles",
+      "name": "Home Textiles",
+      "blurb": "Linen, wool and hand-woven pieces"
+    },
+    {
+      "slug": "bath-body",
+      "name": "Bath & Body",
+      "blurb": "Botanical skincare and candles"
+    },
+    {
+      "slug": "kitchen-dining",
+      "name": "Kitchen & Dining",
+      "blurb": "Wooden boards, bowls and utensils"
+    },
+    {
+      "slug": "stationery",
+      "name": "Stationery",
+      "blurb": "Journals, cards and prints"
+    },
+    {
+      "slug": "pantry",
+      "name": "Pantry",
+      "blurb": "Raw honey and hive goods"
+    },
+    {
+      "slug": "jewellery",
+      "name": "Jewellery",
+      "blurb": "Silver and gold, made to last"
+    }
+  ],
+  "makers": [
+    {
+      "slug": "northwind-ceramics",
+      "name": "Northwind Ceramics",
+      "owner": "Morwenna Trelawny",
+      "location": "St Ives, Cornwall",
+      "founded": 2016,
+      "commission_bps": 1000,
+      "banner_query": "pottery studio wheel",
+      "tagline": "Stoneware inspired by the Cornish coast",
+      "bio": "Morwenna throws every piece on a kick wheel in a converted net loft above Porthmeor beach. Glazes are mixed in small batches from local clays and sea-washed minerals, so no two pieces are quite alike.",
+      "products": [
+        {
+          "slug": "speckled-stoneware-mug",
+          "name": "Speckled Stoneware Mug",
+          "category": "ceramics",
+          "price": 2400,
+          "stock": 34,
+          "query": "speckled ceramic mug",
+          "description": "A generous 350 ml mug with a thumb-rest handle and an oatmeal speckle glaze that breaks to warm brown at the rim. Dishwasher and microwave safe."
+        },
+        {
+          "slug": "hand-thrown-serving-bowl",
+          "name": "Hand-thrown Serving Bowl",
+          "category": "ceramics",
+          "price": 5800,
+          "stock": 12,
+          "query": "ceramic serving bowl",
+          "description": "Wide and shallow at 28 cm, glazed in our tidal-blue celadon. Made for salads, pasta and long Sunday lunches."
+        },
+        {
+          "slug": "espresso-cup-set",
+          "name": "Espresso Cup Set of Four",
+          "category": "ceramics",
+          "price": 4200,
+          "stock": 18,
+          "query": "espresso cups ceramic",
+          "description": "Four 90 ml cups in mismatched coastal glazes, each with its own saucer. Thick walls keep your espresso hot."
+        },
+        {
+          "slug": "bud-vase-trio",
+          "name": "Bud Vase Trio",
+          "category": "ceramics",
+          "price": 3600,
+          "stock": 22,
+          "query": "small ceramic vase flowers",
+          "description": "Three little vases in graduated heights for single stems and dried grasses. Raw clay foot, glossy interior."
+        },
+        {
+          "slug": "terracotta-plant-pot",
+          "name": "Terracotta Plant Pot with Saucer",
+          "category": "ceramics",
+          "price": 3200,
+          "stock": 26,
+          "query": "plant pot ceramic",
+          "description": "Breathable unglazed terracotta with a matching saucer and drainage hole. Sized for a 14 cm nursery pot."
+        }
+      ]
+    },
+    {
+      "slug": "copperleaf-coffee",
+      "name": "Copperleaf Coffee Roasters",
+      "owner": "Daniel Okafor",
+      "location": "Bristol",
+      "founded": 2018,
+      "commission_bps": 1200,
+      "banner_query": "coffee roastery beans",
+      "tagline": "Small-batch speciality coffee, roasted weekly",
+      "bio": "Daniel roasts on a 5 kg Giesen in a railway arch in Stokes Croft. Every green coffee is traceable to the farm, and every bag is roasted to order and shipped within 48 hours.",
+      "products": [
+        {
+          "slug": "ethiopia-guji",
+          "name": "Ethiopia Guji, 250 g",
+          "category": "coffee-tea",
+          "price": 1250,
+          "stock": 80,
+          "query": "coffee beans bag",
+          "description": "Light roast washed heirloom from Guji. Notes of white peach, jasmine and bergamot. Best as filter or Aeropress."
+        },
+        {
+          "slug": "house-espresso-blend",
+          "name": "House Espresso Blend, 1 kg",
+          "category": "coffee-tea",
+          "price": 3400,
+          "stock": 45,
+          "query": "espresso coffee beans",
+          "description": "Brazil and Colombia, medium roast. Milk chocolate, hazelnut and a caramel finish. Built for milk drinks."
+        },
+        {
+          "slug": "pour-over-kit",
+          "name": "Pour-over Brewing Kit",
+          "category": "coffee-tea",
+          "price": 5400,
+          "stock": 15,
+          "query": "pour over coffee",
+          "description": "Ceramic V60-style dripper, glass server, 100 filters and 250 g of our seasonal filter roast. Everything you need for a better cup."
+        },
+        {
+          "slug": "earl-grey-loose-leaf",
+          "name": "Loose Leaf Earl Grey, 100 g",
+          "category": "coffee-tea",
+          "price": 950,
+          "stock": 60,
+          "query": "loose leaf tea",
+          "description": "Assam and Ceylon black tea scented with cold-pressed Calabrian bergamot and blue cornflower petals."
+        },
+        {
+          "slug": "cold-brew-bags",
+          "name": "Cold Brew Bags, Pack of 6",
+          "category": "coffee-tea",
+          "price": 1100,
+          "stock": 40,
+          "query": "iced coffee glass",
+          "description": "Pre-ground in compostable steeping bags. Drop one in a litre of cold water overnight for smooth, low-acid cold brew."
+        }
+      ]
+    },
+    {
+      "slug": "fernway-textiles",
+      "name": "Fernway Textiles",
+      "owner": "Ruth Halloway",
+      "location": "Hebden Bridge, West Yorkshire",
+      "founded": 2014,
+      "commission_bps": 1000,
+      "banner_query": "weaving loom yarn",
+      "tagline": "Natural fibres, woven in the Calder Valley",
+      "bio": "Ruth trained as a weaver at the Bradford School of Art and set up Fernway in an old mill. She works with undyed British wool and European flax, and finishes every piece by hand.",
+      "products": [
+        {
+          "slug": "linen-tea-towel",
+          "name": "Stonewashed Linen Tea Towel",
+          "category": "home-textiles",
+          "price": 1400,
+          "stock": 70,
+          "query": "linen tea towel kitchen",
+          "description": "Heavyweight European flax, stonewashed for softness and absorbency. Hanging loop, 50 × 70 cm."
+        },
+        {
+          "slug": "merino-wool-throw",
+          "name": "Merino Wool Throw",
+          "category": "home-textiles",
+          "price": 9500,
+          "stock": 9,
+          "query": "wool blanket throw",
+          "description": "Herringbone-woven British merino in undyed oat and charcoal, with hand-knotted fringing. 130 × 180 cm."
+        },
+        {
+          "slug": "linen-napkins",
+          "name": "Linen Napkins, Set of 4",
+          "category": "home-textiles",
+          "price": 2800,
+          "stock": 30,
+          "query": "linen napkins table",
+          "description": "Mitred corners and a soft washed finish, in sage, clay, oat and slate. Gets better with every wash."
+        },
+        {
+          "slug": "woven-cushion-cover",
+          "name": "Hand-woven Cushion Cover",
+          "category": "home-textiles",
+          "price": 3800,
+          "stock": 16,
+          "query": "woven cushion pillow",
+          "description": "Textured wool and cotton weave with a concealed wooden-button closure. Fits a 45 cm square insert."
+        },
+        {
+          "slug": "linen-apron",
+          "name": "Cross-back Linen Apron",
+          "category": "home-textiles",
+          "price": 3400,
+          "stock": 24,
+          "query": "linen apron",
+          "description": "No-tie cross-back design with two deep front pockets. Made for potters, bakers and gardeners."
+        }
+      ]
+    },
+    {
+      "slug": "saltmarsh-apothecary",
+      "name": "Saltmarsh Apothecary",
+      "owner": "Priya Nair",
+      "location": "Wells-next-the-Sea, Norfolk",
+      "founded": 2019,
+      "commission_bps": 1500,
+      "banner_query": "handmade soap bars",
+      "tagline": "Botanical skincare from the North Norfolk coast",
+      "bio": "Priya is a trained herbalist who makes cold-process soaps and balms in small batches using sea salt harvested from the marshes, local beeswax and organic botanicals. No synthetic fragrance, ever.",
+      "products": [
+        {
+          "slug": "sea-salt-sage-soap",
+          "name": "Sea Salt & Sage Soap",
+          "category": "bath-body",
+          "price": 750,
+          "stock": 120,
+          "query": "handmade soap",
+          "description": "Cold-process olive and coconut soap with Norfolk sea salt and sage essential oil. Gentle, cleansing and long-lasting."
+        },
+        {
+          "slug": "lavender-hand-cream",
+          "name": "Lavender Hand Cream",
+          "category": "bath-body",
+          "price": 1600,
+          "stock": 55,
+          "query": "hand cream jar",
+          "description": "Shea butter and calendula cream scented with Norfolk lavender. Absorbs quickly without a greasy feel. 50 ml."
+        },
+        {
+          "slug": "beeswax-lip-balm-trio",
+          "name": "Beeswax Lip Balm Trio",
+          "category": "bath-body",
+          "price": 1200,
+          "stock": 75,
+          "query": "lip balm",
+          "description": "Peppermint, rose and unscented balms made with local beeswax and cold-pressed oils. In recyclable aluminium tins."
+        },
+        {
+          "slug": "botanical-bath-soak",
+          "name": "Botanical Bath Soak",
+          "category": "bath-body",
+          "price": 1800,
+          "stock": 40,
+          "query": "bath salts",
+          "description": "Magnesium flakes, pink Himalayan salt, chamomile and rose petals. Enough for six long, restorative soaks."
+        },
+        {
+          "slug": "cedar-soy-candle",
+          "name": "Cedar & Fig Soy Candle",
+          "category": "bath-body",
+          "price": 2400,
+          "stock": 38,
+          "query": "candle amber glass",
+          "description": "Hand-poured soy wax with a cotton wick in an amber glass jar. Cedarwood, green fig and a little smoke. 45-hour burn."
+        }
+      ]
+    },
+    {
+      "slug": "oak-and-ember",
+      "name": "Oak & Ember Woodcraft",
+      "owner": "Tom Ashworth",
+      "location": "Bakewell, Peak District",
+      "founded": 2015,
+      "commission_bps": 1000,
+      "banner_query": "woodworking workshop",
+      "tagline": "Heirloom kitchenware from fallen British hardwoods",
+      "bio": "Tom only works with timber from trees that fell naturally or were felled for safety on Peak District estates. Each board is shaped, sanded to 400 grit and finished with food-safe oil and beeswax.",
+      "products": [
+        {
+          "slug": "walnut-serving-board",
+          "name": "Walnut Serving Board",
+          "category": "kitchen-dining",
+          "price": 4800,
+          "stock": 14,
+          "query": "wooden serving board cheese",
+          "description": "Figured English walnut with a carved handle, 45 cm long. Made for cheese, charcuterie and bread."
+        },
+        {
+          "slug": "olive-wood-spoon-set",
+          "name": "Hand-carved Spoon Set",
+          "category": "kitchen-dining",
+          "price": 2200,
+          "stock": 28,
+          "query": "wooden spoons",
+          "description": "A cooking spoon, a spatula and a serving spoon, each carved green and dried slowly. Oiled with flax and beeswax."
+        },
+        {
+          "slug": "oak-chopping-board",
+          "name": "End-grain Oak Chopping Board",
+          "category": "kitchen-dining",
+          "price": 6500,
+          "stock": 8,
+          "query": "wooden cutting board",
+          "description": "End-grain construction is kind to knife edges and self-heals between uses. Rubber feet and juice groove. 40 × 30 cm."
+        },
+        {
+          "slug": "turned-ash-bowl",
+          "name": "Turned Ash Bowl",
+          "category": "kitchen-dining",
+          "price": 4000,
+          "stock": 11,
+          "query": "wooden bowl",
+          "description": "Lathe-turned from a single piece of English ash, 22 cm across. Perfect for fruit or a big green salad."
+        }
+      ]
+    },
+    {
+      "slug": "inkwell-paper-co",
+      "name": "Inkwell Paper Co.",
+      "owner": "Fiona MacLeod",
+      "location": "Edinburgh",
+      "founded": 2017,
+      "commission_bps": 1200,
+      "banner_query": "notebook desk stationery",
+      "tagline": "Letterpress, bookbinding and botanical prints",
+      "bio": "Fiona runs a restored 1950s Heidelberg platen press in Leith. Journals are hand-stitched with linen thread, and every print is made on 100% cotton paper.",
+      "products": [
+        {
+          "slug": "leather-bound-journal",
+          "name": "Leather-bound Journal",
+          "category": "stationery",
+          "price": 3200,
+          "stock": 25,
+          "query": "leather journal notebook",
+          "description": "Vegetable-tanned leather cover with a wrap tie, and 200 pages of 120 gsm cream paper. Hand-stitched, refillable and lies flat."
+        },
+        {
+          "slug": "letterpress-cards",
+          "name": "Letterpress Greeting Cards, Set of 6",
+          "category": "stationery",
+          "price": 1500,
+          "stock": 50,
+          "query": "greeting cards envelopes",
+          "description": "Six botanical designs pressed by hand on thick cotton card, with kraft envelopes. Blank inside."
+        },
+        {
+          "slug": "watercolour-sketchbook",
+          "name": "Watercolour Sketchbook",
+          "category": "stationery",
+          "price": 1800,
+          "stock": 33,
+          "query": "sketchbook watercolor painting",
+          "description": "A5 landscape, 30 sheets of 300 gsm cold-pressed cotton paper. Lies completely flat for painting across the spread."
+        },
+        {
+          "slug": "botanical-art-print",
+          "name": "Botanical Art Print, A3",
+          "category": "stationery",
+          "price": 2800,
+          "stock": 40,
+          "query": "botanical illustration print",
+          "description": "Giclée print of an original fern study on 310 gsm cotton rag. Signed and numbered. Unframed."
+        },
+        {
+          "slug": "fountain-pen-ink",
+          "name": "Fountain Pen Ink, Firth Blue",
+          "category": "stationery",
+          "price": 1400,
+          "stock": 30,
+          "query": "ink bottle fountain pen",
+          "description": "A shading teal-blue inspired by the Firth of Forth on a grey morning. 50 ml glass bottle."
+        }
+      ]
+    },
+    {
+      "slug": "wild-hive-honey",
+      "name": "Wild Hive Honey",
+      "owner": "Gareth & Ellie Price",
+      "location": "Ledbury, Herefordshire",
+      "founded": 2012,
+      "commission_bps": 800,
+      "banner_query": "beekeeping honeycomb",
+      "tagline": "Raw honey from 40 hives across the Malvern Hills",
+      "bio": "Gareth and Ellie keep bees on orchards and wildflower meadows around Ledbury. The honey is cold-extracted and never heated or blended, so it keeps all its pollen and flavour.",
+      "products": [
+        {
+          "slug": "raw-wildflower-honey",
+          "name": "Raw Wildflower Honey, 340 g",
+          "category": "pantry",
+          "price": 900,
+          "stock": 90,
+          "query": "honey jar",
+          "description": "Spring and summer blossom from Herefordshire meadows. Naturally sets to a soft, spreadable texture."
+        },
+        {
+          "slug": "cut-honeycomb",
+          "name": "Cut Honeycomb, 200 g",
+          "category": "pantry",
+          "price": 1400,
+          "stock": 20,
+          "query": "honeycomb",
+          "description": "A slab of wax comb straight from the frame. Spoon it onto cheese, yoghurt or warm toast."
+        },
+        {
+          "slug": "heather-honey",
+          "name": "Heather Honey, 227 g",
+          "category": "pantry",
+          "price": 1100,
+          "stock": 35,
+          "query": "honey dipper",
+          "description": "From hives moved up to the heather in August. Dark, jelly-like and intensely aromatic."
+        },
+        {
+          "slug": "beeswax-food-wraps",
+          "name": "Beeswax Food Wraps, Set of 3",
+          "category": "pantry",
+          "price": 1500,
+          "stock": 45,
+          "query": "beeswax wrap",
+          "description": "Organic cotton coated in our own beeswax, pine resin and jojoba oil. A reusable alternative to cling film."
+        }
+      ]
+    },
+    {
+      "slug": "silver-thread-studio",
+      "name": "Silver Thread Studio",
+      "owner": "Leah Rosen",
+      "location": "Brighton",
+      "founded": 2020,
+      "commission_bps": 1500,
+      "banner_query": "jewelry workbench",
+      "tagline": "Minimal jewellery in recycled silver and gold",
+      "bio": "Leah makes each piece at her bench in the North Laine using 100% recycled sterling silver and Fairmined gold. Everything is hallmarked at the London Assay Office.",
+      "products": [
+        {
+          "slug": "turquoise-cluster-ring",
+          "name": "Turquoise Cluster Ring",
+          "category": "jewellery",
+          "price": 6800,
+          "stock": 20,
+          "query": "silver ring",
+          "description": "Sleeping Beauty turquoise cabochons set in a hand-soldered recycled sterling silver cluster. A statement piece made to your size."
+        },
+        {
+          "slug": "sea-glass-pendant",
+          "name": "Sea Glass Pendant",
+          "category": "jewellery",
+          "price": 3800,
+          "stock": 15,
+          "query": "sea glass necklace",
+          "description": "A piece of Brighton beach sea glass in a fine silver bezel, on an 18-inch trace chain. Each one is unique."
+        },
+        {
+          "slug": "gold-vermeil-hoops",
+          "name": "Gold Vermeil Hoop Earrings",
+          "category": "jewellery",
+          "price": 5200,
+          "stock": 18,
+          "query": "gold hoop earrings",
+          "description": "Chunky 18 mm hoops in thick 18 ct gold vermeil over recycled silver, with a hinged click closure."
+        },
+        {
+          "slug": "pearl-drop-earrings",
+          "name": "Freshwater Pearl Drops",
+          "category": "jewellery",
+          "price": 4000,
+          "stock": 22,
+          "query": "pearl earrings",
+          "description": "Baroque freshwater pearls on hand-forged silver hooks. Every pearl has its own shape and lustre."
+        }
+      ]
+    }
+  ],
+  "hero_query": "artisan craft market"
+}

@@ -14,7 +14,7 @@ class ProductController extends Controller
     public function index(Request $request): View
     {
         return view('seller.products.index', [
-            'products' => $request->user()->seller->products()->latest()->paginate(20),
+            'products' => $request->user()->seller->products()->with('category')->latest()->paginate(20),
         ]);
     }
 

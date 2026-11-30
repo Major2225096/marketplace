@@ -8,7 +8,7 @@ use App\Enums\TransferStatus;
 use App\Models\LedgerEntry;
 use App\Models\Seller;
 use App\Models\SellerOrder;
-use App\Payments\Contracts\PaymentGateway;
+use App\Payments\GatewayResolver;
 use App\Payments\Exceptions\PaymentGatewayException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\Log;
  */
 class PayoutService
 {
-    public function __construct(private readonly PaymentGateway $gateway) {}
+    public function __construct(private readonly GatewayResolver $gateways) {}
 
     /**
      * @param  bool  $force  admin override: skip the fulfilment / hold-window check
@@ -55,7 +55,7 @@ class PayoutService
                 $transferId = null;
 
                 if ($amount > 0) {
-                    $transferId = $this->gateway->createTransfer(
+                    $transferId = $this->gateways->for($sellerOrder->order)->createTransfer(
                         amount: $amount,
                         currency: $sellerOrder->order->currency,
                         destinationAccountId: $seller->stripe_account_id,
@@ -132,6 +132,9 @@ class PayoutService
         }
         if (! $sellerOrder->seller->canReceiveTransfers()) {
             throw new MarketplaceException('Seller has not finished Stripe onboarding.');
+        }
+        if (! $sellerOrder->order->is_demo && $sellerOrder->seller->hasDemoAccount()) {
+            throw new MarketplaceException("{$sellerOrder->seller->store_name} is a showcase maker with a simulated Stripe account. Log in as the maker and connect a real Stripe account to receive this payout.");
         }
         if ($force) {
             return;

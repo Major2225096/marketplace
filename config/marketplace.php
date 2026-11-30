@@ -15,4 +15,10 @@ return [
     // Country used when creating Express connected accounts.
     'connect_country' => env('STRIPE_CONNECT_COUNTRY', 'US'),
 
+    // Password for the seeded demo accounts. Always set DEMO_PASSWORD on a public server.
+    'demo_password' => env('DEMO_PASSWORD', 'password'),
+
+    // Optional real connected accounts to give the first seeded makers (comma-separated).
+    'demo_accounts' => env('STRIPE_DEMO_ACCOUNTS', ''),
+
 ];

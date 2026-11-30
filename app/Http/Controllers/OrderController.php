@@ -11,7 +11,7 @@ class OrderController extends Controller
     public function index(Request $request): View
     {
         return view('orders.index', [
-            'orders' => $request->user()->orders()->latest()->paginate(15),
+            'orders' => $request->user()->orders()->with('items.product', 'sellerOrders')->latest()->paginate(15),
         ]);
     }
 
@@ -20,7 +20,7 @@ class OrderController extends Controller
         abort_unless($order->user_id === $request->user()->id, 404);
 
         return view('orders.show', [
-            'order' => $order->load('sellerOrders.seller', 'sellerOrders.items', 'refunds'),
+            'order' => $order->load('sellerOrders.seller', 'sellerOrders.items.product', 'refunds'),
         ]);
     }
 }

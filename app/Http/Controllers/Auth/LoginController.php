@@ -30,9 +30,9 @@ class LoginController extends Controller
         $request->session()->regenerate();
 
         return redirect()->intended(match (true) {
-            $request->user()->isAdmin() => route('admin.orders.index'),
+            $request->user()->isAdmin() => route('admin.dashboard'),
             $request->user()->isSeller() => route('seller.dashboard'),
-            default => route('shop.index'),
+            default => route('home'),
         });
     }
 

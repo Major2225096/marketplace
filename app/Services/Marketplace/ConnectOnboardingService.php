@@ -13,13 +13,17 @@ class ConnectOnboardingService
 
     public function onboardingUrl(Seller $seller): string
     {
-        if ($seller->stripe_account_id === null) {
+        if ($seller->stripe_account_id === null || $seller->hasDemoAccount()) {
             $seller->update([
                 'stripe_account_id' => $this->gateway->createConnectedAccount(
                     email: $seller->user->email,
                     country: config('marketplace.connect_country'),
                     metadata: ['seller_id' => $seller->id],
                 ),
+                // A fresh real account starts unverified until Stripe says otherwise.
+                'transfers_enabled' => false,
+                'payouts_enabled' => false,
+                'details_submitted' => false,
             ]);
         }
 

@@ -43,7 +43,7 @@ class CheckoutController extends Controller
         $intent = $this->gateway->retrievePaymentIntent($order->stripe_payment_intent_id);
 
         return view('checkout.show', [
-            'order' => $order->load('sellerOrders.seller', 'items'),
+            'order' => $order->load('sellerOrders.seller', 'items.product'),
             'clientSecret' => $intent->clientSecret,
             'publishableKey' => config('services.stripe.key'),
         ]);

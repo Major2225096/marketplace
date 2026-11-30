@@ -121,13 +121,23 @@ class WebhookAndHttpTest extends MarketplaceTestCase
     {
         $order = $this->paidOrder();
 
-        $this->get('/')->assertOk()->assertSee('Mug');
+        $this->get('/')->assertOk();
+        $this->get('/shop')->assertOk()->assertSee('Mug');
+        $this->get(route('shop.show', $this->mug))->assertOk()->assertSee('Mug');
+        $this->get(route('makers.show', $this->sellerA))->assertOk();
+        $this->get('/makers')->assertOk();
+        $this->get('/how-it-works')->assertOk();
+        $this->get('/credits')->assertOk();
         $this->actingAs($this->customer)->get(route('orders.show', $order))->assertOk();
         $this->actingAs($this->sellerA->user)->get(route('seller.dashboard'))->assertOk();
         $this->actingAs($this->sellerA->user)->get(route('seller.orders.show', $this->sellerOrder($order, $this->sellerA)))->assertOk();
         $this->actingAs($this->sellerB->user)->get(route('seller.orders.show', $this->sellerOrder($order, $this->sellerA)))->assertNotFound();
         $admin = $this->admin();
+        $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk();
         $this->actingAs($admin)->get(route('admin.orders.index'))->assertOk();
+        $this->actingAs($admin)->get(route('admin.orders.show', $order))->assertOk();
+        $this->actingAs($this->sellerA->user)->get(route('seller.orders.index'))->assertOk();
+        $this->actingAs($this->sellerA->user)->get(route('seller.products.index'))->assertOk();
         $this->actingAs($admin)->get(route('admin.sellers.index'))->assertOk();
         $this->actingAs($admin)->get(route('admin.ledger.index'))->assertOk();
     }
