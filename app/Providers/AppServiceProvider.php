@@ -20,6 +20,7 @@ class AppServiceProvider extends ServiceProvider
                 'max_network_retries' => 2, // safe because every write sends an idempotency key
             ]),
             config('services.stripe.webhook_secret'),
+            config('services.stripe.accounts_api', 'v2'),
         ));
 
         $this->app->scoped(CartService::class, fn ($app) => new CartService($app['session.store']));

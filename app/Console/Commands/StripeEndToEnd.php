@@ -27,7 +27,7 @@ use Stripe\StripeClient;
  */
 class StripeEndToEnd extends Command
 {
-    protected $signature = 'marketplace:stripe-e2e {--keep : Keep the created orders in the database}';
+    protected $signature = 'marketplace:stripe-e2e {--keep : Keep the created orders in the database} {--accounts= : Two onboarded connected account ids, comma-separated}';
 
     protected $description = 'End-to-end check of Connect split payments and refunds against Stripe test mode';
 
@@ -93,7 +93,7 @@ class StripeEndToEnd extends Command
             $this->check('Seller A net reduced', $soA->fresh()->sellerNetRemaining() === $soA->seller_amount - $refund->seller_portion, Money::format($soA->fresh()->sellerNetRemaining()));
 
             if (! $connect) {
-                $this->warn("\nSteps 3-4 skipped: this Stripe account has not signed up for Connect (https://dashboard.stripe.com/connect).");
+                $this->warn("\nSteps 3-4 skipped: needs two connected accounts that finished Stripe onboarding (pass --accounts=acct_x,acct_y or onboard two sellers).");
             } else {
                 // 3. Transfer Seller A's reduced net.
                 $this->line("\n<comment>3. Release transfers to both sellers</comment>");
@@ -137,33 +137,53 @@ class StripeEndToEnd extends Command
         return $this->failures === 0 ? self::SUCCESS : self::FAILURE;
     }
 
-    /** @return array{0: Seller, 1: Seller, 2: bool} */
+    /**
+     * Two sellers backed by connected accounts that have finished Stripe onboarding.
+     * New Connect platforms (Accounts v2, Stripe-owned requirements) can't create
+     * pre-verified accounts via the API, so we reuse ones a person onboarded:
+     * --accounts=acct_x,acct_y, or the first two onboarded sellers in the database.
+     * Without them, transfer steps are skipped and placeholders are used.
+     *
+     * @return array{0: Seller, 1: Seller, 2: bool}
+     */
     private function sellers(StripeClient $stripe): array
     {
+        $accounts = array_values(array_filter(explode(',', (string) $this->option('accounts'))));
+
+        if ($accounts === []) {
+            $accounts = Seller::where('transfers_enabled', true)
+                ->whereNotNull('stripe_account_id')
+                ->where('stripe_account_id', 'not like', 'acct_placeholder_%')
+                ->limit(2)->pluck('stripe_account_id')->all();
+        }
+
+        $connect = count($accounts) >= 2;
         $sellers = [];
-        $connect = true;
 
         foreach (['A' => 1000, 'B' => 1200] as $label => $bps) {
-            $user = User::create(['name' => "E2E Seller {$label}", 'email' => 'e2e-seller-'.Str::lower(Str::random(6)).'@example.com', 'password' => Str::random(20), 'role' => UserRole::Seller]);
-            $accountId = null;
+            $accountId = $connect ? $accounts[$label === 'A' ? 0 : 1] : null;
 
-            if ($connect) {
-                try {
-                    $accountId = $this->createTestAccount($stripe, $user->email);
-                    $this->line("   Created connected account {$accountId} for Seller {$label}");
-                } catch (\Stripe\Exception\InvalidRequestException $e) {
-                    if (! str_contains($e->getMessage(), 'signed up for Connect')) {
-                        throw $e;
-                    }
-                    $connect = false;
+            if ($accountId !== null) {
+                $status = app(\App\Payments\Contracts\PaymentGateway::class)->retrieveAccountStatus($accountId);
+                if (! $status->transfersEnabled) {
+                    throw new \RuntimeException("{$accountId} has not finished onboarding (transfers inactive).");
                 }
+                $this->line("   Seller {$label} uses onboarded account {$accountId}");
+            }
+
+            $user = User::create(['name' => "E2E Seller {$label}", 'email' => 'e2e-seller-'.Str::lower(Str::random(6)).'@example.com', 'password' => Str::random(20), 'role' => UserRole::Seller]);
+
+            // Seller rows are inside the rolled-back transaction, so reusing a real
+            // account id never leaves a duplicate behind. The unique index is per row,
+            // so detach the id from any existing seller for the duration of the run.
+            if ($accountId !== null) {
+                Seller::where('stripe_account_id', $accountId)->update(['stripe_account_id' => null]);
             }
 
             $sellers[] = Seller::create([
                 'user_id' => $user->id,
                 'store_name' => "E2E Seller {$label}",
                 'commission_bps' => $bps,
-                // Without Connect we still exercise payments + refunds with a placeholder id.
                 'stripe_account_id' => $accountId ?? 'acct_placeholder_'.Str::random(8),
                 'transfers_enabled' => true,
                 'payouts_enabled' => $accountId !== null,
@@ -171,47 +191,11 @@ class StripeEndToEnd extends Command
             ]);
         }
 
-        return [...$sellers, $connect];
-    }
-
-    /** A fully verified Custom account using Stripe's test-mode magic values. */
-    private function createTestAccount(StripeClient $stripe, string $email): string
-    {
-        $country = config('marketplace.connect_country');
-        $gb = $country === 'GB';
-
-        $account = $stripe->accounts->create([
-            'type' => 'custom',
-            'country' => $country,
-            'email' => $email,
-            'capabilities' => ['transfers' => ['requested' => true], 'card_payments' => ['requested' => true]],
-            'business_type' => 'individual',
-            'business_profile' => ['mcc' => '5734', 'url' => 'https://accessible.stripe.com', 'product_description' => 'E2E test seller'],
-            'individual' => array_filter([
-                'first_name' => 'Test', 'last_name' => 'Seller', 'email' => $email,
-                'phone' => $gb ? '+447700900000' : '+15555550100',
-                'dob' => ['day' => 1, 'month' => 1, 'year' => 1990],
-                'address' => $gb
-                    ? ['line1' => 'address_full_match', 'city' => 'London', 'postal_code' => 'EC1A 1BB', 'country' => 'GB']
-                    : ['line1' => 'address_full_match', 'city' => 'San Francisco', 'state' => 'CA', 'postal_code' => '94111', 'country' => 'US'],
-                'ssn_last_4' => $gb ? null : '0000',
-            ]),
-            'external_account' => $gb
-                ? ['object' => 'bank_account', 'country' => 'GB', 'currency' => 'gbp', 'routing_number' => '108800', 'account_number' => '00012345']
-                : ['object' => 'bank_account', 'country' => 'US', 'currency' => 'usd', 'routing_number' => '110000000', 'account_number' => '000123456789'],
-            'tos_acceptance' => ['date' => time(), 'ip' => '127.0.0.1'],
-            'metadata' => ['created_by' => 'marketplace:stripe-e2e'],
-        ]);
-
-        // Capabilities activate asynchronously; poll briefly.
-        foreach (range(1, 10) as $_) {
-            if ($stripe->accounts->retrieve($account->id)->capabilities->transfers === 'active') {
-                return $account->id;
-            }
-            sleep(2);
+        if (! $connect) {
+            $this->warn('   No two onboarded connected accounts found: transfer steps will be skipped.');
         }
 
-        throw new \RuntimeException("Transfers capability did not activate for {$account->id}");
+        return [...$sellers, $connect];
     }
 
     private function itemId(Order $order, Product $product): int

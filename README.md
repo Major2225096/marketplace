@@ -88,6 +88,16 @@ stripe listen --forward-to localhost:8000/stripe/webhook \
 
 In the Stripe dashboard, **Connect must be enabled** on your test account.
 
+**Seller accounts are created with Accounts v2** (`STRIPE_ACCOUNTS_API=v2`, the default).
+New Connect platforms require it: they no longer allow legacy `type: express` accounts.
+Each seller gets an Express-dashboard account with the `recipient` configuration
+(`stripe_balance.stripe_transfers`) plus `merchant`, Stripe-managed losses, and
+platform-collected fees. Onboarding is Stripe-hosted. For an older platform that still
+allows v1 Express accounts, set `STRIPE_ACCOUNTS_API=v1`.
+
+If you register a separate **Connect** webhook endpoint for `account.updated`, put both
+signing secrets in `STRIPE_WEBHOOK_SECRET`, comma-separated.
+
 Demo logins (password `password`): `admin@example.com`, `customer@example.com`,
 `seller1@example.com`, `seller2@example.com`, `seller3@example.com`.
 
@@ -114,9 +124,12 @@ Demo logins (password `password`): `admin@example.com`, `customer@example.com`,
 php artisan marketplace:stripe-e2e   # test keys only; local DB changes are rolled back
 ```
 
-This runs a checkout, a real card payment and a partial refund before transfer. If your
-account has Connect enabled, it also creates verified test connected accounts and checks
-the real transfers and the Transfer Reversal after a refund. Set `STRIPE_CONNECT_COUNTRY`
+This runs a checkout, a real card payment and a partial refund before transfer. With two
+connected accounts that **finished onboarding**, it also checks the real transfers and the
+Transfer Reversal after a refund. It uses the first two onboarded sellers in the database,
+or `--accounts=acct_x,acct_y`. Accounts v2 platforms can't pre-verify accounts through
+the API, so onboard two sellers through the UI first (test data, takes a minute each).
+Set `STRIPE_CONNECT_COUNTRY`
 and `MARKETPLACE_CURRENCY` to match your platform account's country (for example `GB` / `gbp`).
 
 ## Deployment (Docker)
@@ -154,7 +167,8 @@ The suite swaps Stripe for an in-memory fake (`tests/Fakes/FakePaymentGateway.ph
 
 - Stripe processing fees are not returned on refunds. With separate charges the
   platform absorbs them. Price your commission with that in mind.
-- With Express accounts the platform is liable for negative balances, which is why the
-  debt mechanism exists. Stripe may also debit the seller's bank account on its own.
+- A Transfer Reversal can fail when the seller's balance is short (they already paid out).
+  That's why the debt mechanism exists: the customer is always refunded, and the
+  shortfall is recovered from the seller's next transfer.
 - Use MySQL or Postgres and Redis (for `Cache::lock`) in production, and run a queue
   worker plus the scheduler.

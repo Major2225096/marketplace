@@ -15,9 +15,14 @@ use Stripe\Webhook;
 
 class StripeGateway implements PaymentGateway
 {
+    /**
+     * @param  string  $accountsApi  'v2' (default; required by new Connect platforms) or 'v1'
+     *                               (legacy Express accounts, for platforms created before v2)
+     */
     public function __construct(
         private readonly StripeClient $stripe,
         private readonly ?string $webhookSecret,
+        private readonly string $accountsApi = 'v2',
     ) {}
 
     public function createPaymentIntent(int $amount, string $currency, string $transferGroup, array $metadata, string $idempotencyKey): PaymentIntentData
@@ -87,34 +92,70 @@ class StripeGateway implements PaymentGateway
 
     public function createConnectedAccount(string $email, string $country, array $metadata): string
     {
-        $account = $this->call(fn () => $this->stripe->accounts->create([
-            'type' => 'express',
-            'country' => $country,
-            'email' => $email,
-            'capabilities' => ['transfers' => ['requested' => true]],
-            'metadata' => $metadata,
-        ]));
+        if ($this->accountsApi === 'v1') {
+            return $this->call(fn () => $this->stripe->accounts->create([
+                'type' => 'express',
+                'country' => $country,
+                'email' => $email,
+                'capabilities' => ['transfers' => ['requested' => true]],
+                'metadata' => $metadata,
+            ]))->id;
+        }
 
-        return $account->id;
+        // Accounts v2, Express dashboard with Stripe-managed risk (what new platforms
+        // require). The "recipient" configuration with stripe_transfers is what lets the
+        // seller receive our Transfers; "merchant" is required alongside it when Stripe
+        // is the losses collector. Stripe hosts onboarding and identity verification.
+        return $this->call(fn () => $this->stripe->v2->core->accounts->create([
+            'contact_email' => $email,
+            'dashboard' => 'express',
+            'identity' => ['country' => $country],
+            'configuration' => [
+                'merchant' => ['capabilities' => ['card_payments' => ['requested' => true]]],
+                'recipient' => ['capabilities' => ['stripe_balance' => ['stripe_transfers' => ['requested' => true]]]],
+            ],
+            'defaults' => [
+                'currency' => config('marketplace.currency'),
+                'responsibilities' => ['fees_collector' => 'application', 'losses_collector' => 'stripe'],
+            ],
+            'metadata' => array_map('strval', $metadata),
+        ]))->id;
     }
 
     public function createOnboardingLink(string $accountId, string $refreshUrl, string $returnUrl): string
     {
-        $link = $this->call(fn () => $this->stripe->accountLinks->create([
-            'account' => $accountId,
-            'refresh_url' => $refreshUrl,
-            'return_url' => $returnUrl,
-            'type' => 'account_onboarding',
-        ]));
+        if ($this->accountsApi === 'v1') {
+            return $this->call(fn () => $this->stripe->accountLinks->create([
+                'account' => $accountId,
+                'refresh_url' => $refreshUrl,
+                'return_url' => $returnUrl,
+                'type' => 'account_onboarding',
+            ]))->url;
+        }
 
-        return $link->url;
+        return $this->call(fn () => $this->stripe->v2->core->accountLinks->create([
+            'account' => $accountId,
+            'use_case' => [
+                'type' => 'account_onboarding',
+                'account_onboarding' => [
+                    'refresh_url' => $refreshUrl,
+                    'return_url' => $returnUrl,
+                ],
+            ],
+        ]))->url;
     }
 
     public function retrieveAccountStatus(string $accountId): AccountStatus
     {
-        $account = $this->call(fn () => $this->stripe->accounts->retrieve($accountId));
+        if ($this->accountsApi === 'v1') {
+            return AccountStatus::fromStripeArray($this->call(fn () => $this->stripe->accounts->retrieve($accountId))->toArray());
+        }
 
-        return AccountStatus::fromStripeArray($account->toArray());
+        $account = $this->call(fn () => $this->stripe->v2->core->accounts->retrieve($accountId, [
+            'include' => ['configuration.recipient', 'requirements'],
+        ]));
+
+        return AccountStatus::fromV2Array($account->toArray());
     }
 
     public function constructWebhookEvent(string $payload, ?string $signature): array
@@ -123,11 +164,19 @@ class StripeGateway implements PaymentGateway
             throw new \UnexpectedValueException('STRIPE_WEBHOOK_SECRET is not configured.');
         }
 
-        try {
-            return Webhook::constructEvent($payload, (string) $signature, $this->webhookSecret)->toArray();
-        } catch (\Stripe\Exception\SignatureVerificationException $e) {
-            throw new \UnexpectedValueException($e->getMessage(), 0, $e);
+        // Comma-separated: the platform endpoint and the Connect endpoint (account.updated
+        // from connected accounts) share this URL but each has its own signing secret.
+        $error = null;
+
+        foreach (array_filter(array_map('trim', explode(',', $this->webhookSecret))) as $secret) {
+            try {
+                return Webhook::constructEvent($payload, (string) $signature, $secret)->toArray();
+            } catch (\Stripe\Exception\SignatureVerificationException $e) {
+                $error = $e;
+            }
         }
+
+        throw new \UnexpectedValueException($error?->getMessage() ?? 'Invalid signature', 0, $error);
     }
 
     private function mapIntent(PaymentIntent $intent): PaymentIntentData

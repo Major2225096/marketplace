@@ -39,6 +39,8 @@ return [
         'key' => env('STRIPE_KEY'),
         'secret' => env('STRIPE_SECRET'),
         'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
+        // v2 for new Connect platforms; v1 only for platforms that still allow legacy Express accounts.
+        'accounts_api' => env('STRIPE_ACCOUNTS_API', 'v2'),
     ],
 
 ];
