@@ -108,6 +108,29 @@ Demo logins (password `password`): `admin@example.com`, `customer@example.com`,
    `php artisan marketplace:release-payouts` command (hourly, run with
    `php artisan schedule:work`) transfers it after `MARKETPLACE_PAYOUT_HOLD_DAYS`.
 
+### Checking against real Stripe
+
+```bash
+php artisan marketplace:stripe-e2e   # test keys only; local DB changes are rolled back
+```
+
+This runs a checkout, a real card payment and a partial refund before transfer. If your
+account has Connect enabled, it also creates verified test connected accounts and checks
+the real transfers and the Transfer Reversal after a refund. Set `STRIPE_CONNECT_COUNTRY`
+and `MARKETPLACE_CURRENCY` to match your platform account's country (for example `GB` / `gbp`).
+
+## Deployment (Docker)
+
+```bash
+git clone https://github.com/Major2225096/marketplace.git /opt/marketplace && cd /opt/marketplace
+cp .env.example .env   # set APP_ENV=production, APP_DEBUG=false, APP_KEY, APP_URL,
+                       # DB_DATABASE=/data/database.sqlite, Stripe keys, DEMO_PASSWORD
+docker compose up -d --build        # app on :8080, plus a scheduler container
+```
+
+On first boot the container migrates and seeds the database. SQLite is kept in the
+`data` volume. To update: `git pull && docker compose up -d --build`.
+
 ## Tests
 
 ```bash

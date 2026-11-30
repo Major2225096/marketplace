@@ -11,8 +11,11 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        User::create(['name' => 'Platform Admin', 'email' => 'admin@example.com', 'password' => 'password', 'role' => UserRole::Admin]);
-        User::create(['name' => 'Casey Customer', 'email' => 'customer@example.com', 'password' => 'password', 'role' => UserRole::Customer]);
+        // Set DEMO_PASSWORD on any server reachable from the internet.
+        $password = env('DEMO_PASSWORD', 'password');
+
+        User::create(['name' => 'Platform Admin', 'email' => 'admin@example.com', 'password' => $password, 'role' => UserRole::Admin]);
+        User::create(['name' => 'Casey Customer', 'email' => 'customer@example.com', 'password' => $password, 'role' => UserRole::Customer]);
 
         // Optionally attach existing test-mode connected accounts so checkout works
         // without onboarding: STRIPE_DEMO_ACCOUNTS=acct_aaa,acct_bbb,acct_ccc
@@ -39,7 +42,7 @@ class DatabaseSeeder extends Seeder
             $user = User::create([
                 'name' => $store.' Owner',
                 'email' => 'seller'.($i + 1).'@example.com',
-                'password' => 'password',
+                'password' => $password,
                 'role' => UserRole::Seller,
             ]);
 

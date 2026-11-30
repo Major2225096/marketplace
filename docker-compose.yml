@@ -1,0 +1,30 @@
+# Production-ish single-host deployment. Expects a .env file next to this file.
+#   docker compose up -d --build
+name: marketplace
+
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:80"
+    environment:
+      RUN_MIGRATIONS: "1"
+      SEED_ON_FIRST_BOOT: "1"
+    volumes:
+      - ./.env:/var/www/html/.env:ro
+      - data:/data
+
+  # Runs marketplace:release-payouts hourly (see routes/console.php).
+  scheduler:
+    build: .
+    restart: unless-stopped
+    command: ["su", "-s", "/bin/sh", "www-data", "-c", "php artisan schedule:work"]
+    volumes:
+      - ./.env:/var/www/html/.env:ro
+      - data:/data
+    depends_on:
+      - app
+
+volumes:
+  data:
